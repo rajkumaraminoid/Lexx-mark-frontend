@@ -43,6 +43,9 @@ export default function AccountAccess() {
   const reject = async (u) => {
     try { await usersApi.reject(u.id); toast("User rejected"); users.reload(); } catch (e) { toast(e.message); }
   };
+  const togglePerm = async (role, perm, enabled) => {
+    try { await usersApi.updatePermission(role, perm, enabled); toast("Permission updated"); matrix.reload(); } catch (e) { toast(e.message); }
+  };
   const invite = async (e) => {
     e.preventDefault();
     setFormError("");
@@ -117,7 +120,16 @@ export default function AccountAccess() {
           <div className="table-scroll">
             <table className="table compact">
               <thead><tr><th>PERMISSION</th>{matrix.data.roles.map((r) => <th key={r}>{r.toUpperCase()}</th>)}</tr></thead>
-              <tbody>{matrix.data.rows.map((row) => <tr key={row.name} className="no-hover"><td>{row.name}</td>{matrix.data.roles.map((r) => <td key={r}>{row.roles[r] ? <Check size={16} color="#1f6b57" /> : <Minus size={16} color="#9aa5ae" />}</td>)}</tr>)}</tbody>
+              <tbody>{matrix.data.rows.map((row) => <tr key={row.name} className="no-hover"><td>{row.name}</td>{matrix.data.roles.map((r) => (
+                <td key={r}>
+                  {can("users.write") && r !== "Admin" ? (
+                    <input type="checkbox" checked={!!row.roles[r]} aria-label={`${row.name} for ${r}`}
+                      onChange={(e) => togglePerm(r, row.perm, e.target.checked)} />
+                  ) : (
+                    row.roles[r] ? <Check size={16} color="#1f6b57" /> : <Minus size={16} color="#9aa5ae" />
+                  )}
+                </td>
+              ))}</tr>)}</tbody>
             </table>
           </div>
         )}

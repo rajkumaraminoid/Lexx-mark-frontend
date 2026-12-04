@@ -7,4 +7,5 @@ export const usersApi = {
   approve: (id, role, clientId) => api(`/users/${id}/approve`, { method: "POST", body: { role, clientId: clientId || null } }),
   reject: (id) => api(`/users/${id}/reject`, { method: "POST" }),
   matrix: () => api("/roles/permissions"),
+  updatePermission: (role, perm, enabled) => api("/roles/permissions", { method: "PUT", body: { role, perm, enabled } }),
 };
